@@ -1,3 +1,6 @@
+CEFRP系统交流群：645494140
+
+
 # CEFRP Panel — 企业级内网穿透管理面板
 
 CEFRP Panel 是一套基于 FRP（Fast Reverse Proxy）深度定制的全功能内网穿透管理平台，采用 Vue 3 + Naive UI 前端与 Go/Gin 后端架构，提供从用户注册到隧道运维的完整闭环管理能力。
@@ -50,3 +53,5 @@ CEFRP Panel 是一套基于 FRP（Fast Reverse Proxy）深度定制的全功能�
 - 实时通信：WebSocket（用户端 + Agent 端双通道）
 - 节点通信：自研 Agent 协议，支持心跳保活、断线重连
 - 部署：单二进制文件，前端嵌入后端，一键部署
+
+【CeFrp-面板安装教程】 https://www.bilibili.com/video/BV1SBzhBNE3p/?share_source=copy_web&vd_source=71c9081dc9bbbdf18c9a6201b477478a
