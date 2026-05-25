@@ -5,6 +5,42 @@ CEFRP系统交流群：645494140
 
 CEFRP Panel 是一套基于 FRP（Fast Reverse Proxy）深度定制的全功能内网穿透管理平台，采用 Vue 3 + Naive UI 前端与 Go/Gin 后端架构，提供从用户注册到隧道运维的完整闭环管理能力。
 
+![首页](0.jpeg)
+![用户中心](1.jpeg)
+
+## 快速开始
+
+### 运行方式（linux-amd64）
+
+```bash
+chmod +x server
+./server
+```
+
+首次启动时，程序会进入安装模式并输出：
+
+```
+Starting FRP Panel in INSTALL MODE...
+Please visit http://localhost:8091/install to complete setup
+Install server running on 0.0.0.0:8091
+```
+
+### 访问地址
+
+| 页面 | 地址 |
+|------|------|
+| 安装向导 | http://localhost:8091/install |
+| 管理后台 | http://localhost:8091/admin |
+| 用户中心 | http://localhost:8091/user |
+
+### 文件说明
+
+| 文件 | 说明 |
+|------|------|
+| `server` | 主程序（已内嵌前端文件） |
+| `config.yaml` | 配置文件（安装完成后自动生成） |
+| `.installed` | 安装锁定文件（安装完成后自动生成） |
+
 ## 隧道管理
 
 支持 TCP、UDP、HTTP、HTTPS、STCP、XTCP 六种隧道类型。每条隧道可独立配置带宽等级、计费模式（按量付费/流量包/免计费）和访问密钥。隧道状态通过 WebSocket 实时推送，支持在线查看活跃连接列表、一键踢下线、暂停/恢复等操作。访问密钥修改后通过 WebSocket 实时同步到节点，无需重启客户端即可生效。
@@ -53,5 +89,32 @@ CEFRP Panel 是一套基于 FRP（Fast Reverse Proxy）深度定制的全功能�
 - 实时通信：WebSocket（用户端 + Agent 端双通道）
 - 节点通信：自研 Agent 协议，支持心跳保活、断线重连
 - 部署：单二进制文件，前端嵌入后端，一键部署
+
+## CDN 缓存配置
+
+使用阿里云 CDN 或其他 CDN 加速时，**必须**配置以下缓存规则，否则会导致页面加载缓慢或数据异常。
+
+### 缓存规则（按优先级从高到低）
+
+| 路径规则 | 缓存策略 | 说明 |
+|---------|---------|------|
+| `/api/*` | 不缓存（bypass） | API 接口，动态数据，禁止缓存 |
+| `/ws*` | 不缓存（bypass） | WebSocket 连接，禁止缓存 |
+| `/assets/*` | 缓存 1 年 | 静态资源（文件名含 hash，永久缓存） |
+| `/flags/*` | 缓存 1 年 | 国旗图标，永久缓存 |
+| `/*.webp` `/*.svg` `/*.jpg` | 缓存 30 天 | 图片资源 |
+| `/*`（其余所有路径） | 不缓存或缓存 1 分钟 | HTML 页面，需及时更新 |
+
+### 阿里云 CDN 配置步骤
+
+1. 进入 CDN 控制台 → 域名管理 → 选择加速域名 → **缓存配置**
+2. 点击「自定义缓存策略」，按上表从上到下依次添加规则（优先级从高到低）
+3. 进入**回源配置** → 确认回源 Host 与源站域名一致，回源协议选 HTTPS
+4. 进入**性能优化** → 关闭「页面优化」和「智能压缩」（避免修改响应头）
+
+> **注意**: 阿里云 CDN 默认会忽略源站的 `Cache-Control: no-store` 响应头，
+> 必须在控制台手动配置 `/api/*` 为不缓存，否则 API 数据可能被缓存导致异常。
+
+## 安装教程
 
 【CeFrp-面板安装教程】 https://www.bilibili.com/video/BV1SBzhBNE3p/?share_source=copy_web&vd_source=71c9081dc9bbbdf18c9a6201b477478a
